@@ -29,7 +29,7 @@ class Post:
         self._id = None
         self._spoiler = False
         self._sensitive = False
-        # date maybe?
+        self._date = None
         
         self._fetched = False
 
@@ -148,3 +148,18 @@ class Post:
             filenames.append(filename)
 
         return filenames
+    
+    def to_dict(self) -> dict:
+        return {
+            "url": self._url,
+            "date": self._date,
+            "author": self._author,
+            "author_icon": self._author_icon,
+            "title": self._title,
+            "type": self._type.name if self._type else None,
+            "spoiler": self._spoiler,
+            "sensitive": self._sensitive,
+            "text": self._text,
+            "media": self._media,
+            "thumbnail": self._thumbnail,
+        }

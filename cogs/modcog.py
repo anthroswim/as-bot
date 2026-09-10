@@ -3,7 +3,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from util.loghelper import log_cog_load
-from util.const import conf, saveconf
+from util.const import conf, save_conf
 from util.msgutil import devcheck, modcheck
 
 class ModCog(commands.GroupCog, group_name="mod"):
@@ -22,7 +22,7 @@ class ModCog(commands.GroupCog, group_name="mod"):
             return
         
         conf["mods"].append(user.id)
-        saveconf()
+        save_conf()
         await interaction.response.send_message(f"Added {user.name} `{user.id}` as mod")
 
     @app_commands.command(name="remove", description="remove user from mods")
@@ -35,7 +35,7 @@ class ModCog(commands.GroupCog, group_name="mod"):
             return
         
         conf["mods"].remove(user.id)
-        saveconf()
+        save_conf()
         await interaction.response.send_message(f"Removed {user.name} `{user.id}` from mods")
 
     @app_commands.command(name="list", description="list mods")

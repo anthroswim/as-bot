@@ -4,25 +4,27 @@ from dotenv import load_dotenv
 
 
 # save jsons
-def savejson(jsonname: str, jdata):
+def save_json(jsonname: str, jdata):
     with open(f"{jsonname}", "w+") as outpoot:
         json.dump(jdata, outpoot, sort_keys=True, indent=4)
 
 
 # load jsons
-def loadjson(jsonname: str) -> dict:
+def load_json(jsonname: str, default = {}) -> dict:
+    if not os.path.exists(f"{jsonname}"):
+        return default
     with open(f"{jsonname}", "r") as inpoot:
         return json.load(inpoot)
 
 CONFPATH = "./conf.json"
 conf = {}
 
-def loadconf():
+def load_conf():
     global conf
-    conf = loadjson(CONFPATH)
+    conf = load_json(CONFPATH)
 
-def saveconf():
-    savejson(CONFPATH, conf)
+def save_conf():
+    save_json(CONFPATH, conf)
 
 
 # init
@@ -31,7 +33,7 @@ load_dotenv()
 # load config
 if not os.path.exists("./conf.json"):
     raise FileNotFoundError("conf.json not found")
-loadconf()
+load_conf()
 
 ASDEBUG = conf["debug"]
 DEV = conf["dev"]

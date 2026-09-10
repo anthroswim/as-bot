@@ -17,3 +17,4 @@ logs/
 conf.json
 tmp/
 *.rss
+*_feed.json

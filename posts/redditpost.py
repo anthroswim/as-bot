@@ -43,6 +43,9 @@ class RedditPost(Post):
         # sensitive
         self._sensitive = submission.over_18
 
+        # epoch date
+        self._date = submission.created
+
         # type
         self._type = RedditPost.post_type(submission)
 

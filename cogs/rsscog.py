@@ -26,7 +26,7 @@ class RSSCog(commands.Cog, group_name="rss"):
         after = conf["last_sync"]
 
         try:
-            for feed_url, platforms in conf["rss"].items():
+            for feed_url, hooks in conf["rss"].items():
                 # fetch feed and posts
                 feed = anyfeed(feed_url)
                 if not feed:
@@ -34,30 +34,40 @@ class RSSCog(commands.Cog, group_name="rss"):
                 feed.fetch_new_entries(after, before)
                 posts = feed.get_posts()
                 
+                if not posts:
+                    return
+
+                feed_json = load_json(hooks["json"], default=[])
                 for post in posts:
                     await post.fetch()
+                    # json
+                    feed_json.insert(0, post.to_dict())
+
                     # telegram
-                    for chat_id in platforms["tg"]:
+                    for chat_id in hooks["tg"]:
                         try:
                             await telegram_send(chat_id, post)
                         except Exception as e:
                             log.error(f"Error sending to telegram: {e}")
                     
                     # discord
-                    for channel_id in platforms["dc"]:
+                    for channel_id in hooks["dc"]:
                         try:
                             channel = self.bot.get_channel(channel_id)
                             await threadhook_send(channel, self.bot, post.get_message(), post.get_username(), post.get_avatar())
                         except Exception as e:
                             log.error(f"Error sending to discord: {e}")
-                        
+                
+                if len(feed_json) > 128:
+                    feed_json = feed_json[:128]
+                save_json(hooks["json"], feed_json)
 
         except Exception as e:
             log.error(f"Error parsing feeds: {e}")
                 
         
         conf["last_sync"] = before
-        saveconf()
+        save_conf()
 
 
     @rss_parse_all.before_loop
