@@ -14,7 +14,8 @@ venv.bak/
 
 # Project related
 logs/
-conf.json
+*.json
+*.csv
 tmp/
 *.rss
 *_feed.json

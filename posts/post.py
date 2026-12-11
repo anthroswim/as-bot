@@ -48,7 +48,7 @@ class Post:
         # crosspost/retweet/quote
         self._parent = None
 
-    async def fetch(self):
+    def fetch(self):
         if self._fetched:
             return
         self._fetched = True

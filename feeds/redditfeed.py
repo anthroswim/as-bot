@@ -1,54 +1,58 @@
 from feeds.feed import Feed
 from posts.redditpost import RedditPost
 from util.loghelper import log
+from util.reddithelper import reddit_helper
 
-import feedparser
+import json
 import requests
 import calendar
 import re
 import os
 
 class RedditFeed(Feed):
+    def __init__(self, url: str):
+        self.subreddit = re.search(r"reddit\.com/r/([^/]+)/", url).group(1)
+        url = f"https://oauth.reddit.com/r/{self.subreddit}/.json"
+        super().__init__(url)
+
     def fetch_feed(self):
-        response = requests.get(self.url, headers=Feed.HEADERS)
-        self.feed = feedparser.parse(response.text)
+        self.feed = reddit_helper.get_subreddit_posts(self.subreddit)
         
     def fetch_new_entries(self, after: float, before: float):
         if not self.feed:
             self.fetch_feed()
 
-        # save the last few links to a file
-        def write_prev_file(fname, links):
+        # save the last few entries to a file
+        def write_prev_file(fname, ids):
             with open(fname, "w", encoding="utf-8") as f:
-                f.write("\n".join(links[:128]))
+                f.write("\n".join(ids[:128]))
 
         # get the path for the feed
-        file_name = re.sub(r"[^a-zA-Z0-9]", "_", self.url)
-        prev_path = os.path.join(os.getcwd(), file_name + ".rss")
-        entry_links = map(lambda entry: entry.link, self.feed.entries)
+        prev_path = os.path.join(os.getcwd(), self.subreddit + ".csv")
+        entry_ids = list(map(lambda entry: entry["id"], self.feed))
 
         # create previous file if its missing
         if not os.path.exists(prev_path):
-            write_prev_file(prev_path, entry_links)
+            write_prev_file(prev_path, entry_ids)
             log.info(f"Created previous feed file at {prev_path}")
             return
         
         # read previous entries
-        prev_entries = []
+        prev_entry_ids = []
         with open(prev_path, "r", encoding="utf-8") as f:
-            prev_entries = list(map(lambda line: line.strip(), f.readlines()))
+            prev_entry_ids = list(map(lambda line: line.strip(), f.readlines()))
 
         # combine current and previous entries
-        entry_links = list(entry_links) + prev_entries
-        entry_links = list(dict.fromkeys(entry_links))
-        write_prev_file(prev_path, entry_links)
+        entry_ids = entry_ids + prev_entry_ids
+        entry_ids = list(dict.fromkeys(entry_ids))
+        write_prev_file(prev_path, entry_ids)
 
         # filter new entries
-        self.entries = filter(lambda entry: entry.link not in prev_entries, self.feed.entries)
-        self.entries = sorted(self.entries, key=lambda entry: calendar.timegm(entry.published_parsed))
+        self.entries = filter(lambda entry: entry["id"] not in prev_entry_ids, self.feed)
+        self.entries = sorted(self.entries, key=lambda entry: entry["created"])
 
         for entry in self.entries:
-            log.info(f"New post at {entry.published} - {entry.title}")
+            log.info(f"New post at {entry['created']} - {entry['title']}")
 
     def get_posts(self) -> list[RedditPost]:
-        return list(map(lambda entry: RedditPost(entry.link), self.entries))
+        return list(map(lambda entry: RedditPost("https://redd.it/" + entry["id"]), self.entries))

@@ -36,7 +36,12 @@ async def telegram_send(chat_id, post: Post):
                 message += " \\(thumbnail\\)"
                 await bot.send_photo(chat_id=chat_id, photo=post._thumbnail, caption=message, parse_mode=ParseMode.MARKDOWN_V2)
             except Exception as e:
-                log.error(f"Fatal error sending to telegram: {e}")
+                try:
+                    # FIXME
+                    await bot.send_message(chat_id=chat_id, text=message, parse_mode=ParseMode.MARKDOWN_V2, link_preview_options={"is_disabled": True})
+                    log.warning(f"Failed upload thumbnail for {post._url} on telegram: {e}")
+                except Exception as e:
+                    log.error(f"Fatal error sending {post._url} to telegram: {e}")
 
 
 def escape_markdown(text: str) -> str:

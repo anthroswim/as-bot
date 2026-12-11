@@ -4,11 +4,10 @@ import time
 
 from util.const import *
 from util.msgutil import *
-from feeds.supportedfeeds import FEEDPATTERNS, anyfeed
-from util.loghelper import log_cog_load, log, log_command
+from feeds.supportedfeeds import anyfeed
+from util.loghelper import log_cog_load, log
 from util.telegramhelper import telegram_send
 from util.whook import threadhook_send
-
 
 
 class RSSCog(commands.Cog, group_name="rss"):
@@ -39,9 +38,10 @@ class RSSCog(commands.Cog, group_name="rss"):
 
                 feed_json = load_json(hooks["json"], default=[])
                 for post in posts:
-                    await post.fetch()
+                    post.fetch()
                     # json
-                    feed_json.insert(0, post.to_dict())
+                    # TODO test
+                    # feed_json.insert(0, post.to_dict())
 
                     # telegram
                     for chat_id in hooks["tg"]:

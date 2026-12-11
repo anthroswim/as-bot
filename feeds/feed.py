@@ -5,8 +5,6 @@ from posts.post import Post
 from util.loghelper import log
 
 class Feed(): 
-    HEADERS = {"User-Agent": "AnthroSwim"}
-    
     def __init__(self, url: str):
         self.url = url
         self.entries = []

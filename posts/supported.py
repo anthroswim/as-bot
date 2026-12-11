@@ -1,14 +1,10 @@
 import re
-from posts.bskypost import BskyPost
 from posts.post import Post
-from posts.twitterpost import Tweet
 from posts.redditpost import RedditPost
 
 POST_PATTERNS = {
-    "twitter.com": (r"https://[^/]+/[^/]+/status/\d+", Tweet),
-    "reddit.com": (r"https://www\.reddit\.com/[ur]/[^/]+/[a-z]+/[^/]+", RedditPost),
+    "reddit.com": (r"https://[a-z]+\.reddit\.com/[ur]/[^/]+/[a-z]+/[^/]+", RedditPost),
     "redd.it": (r"https://redd\.it/\w+", RedditPost),
-    "bsky.app": (r"https://bsky\.app/profile/[^/]+/post/[^/]+", BskyPost),
 }
 
 def anypost(url: str) -> Post:
