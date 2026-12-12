@@ -21,7 +21,7 @@ class RedditPost(Post):
         data = reddit_helper.get_post_json(self._id)
 
         # check parent
-        if hasattr(data, "crosspost_parent"):
+        if "crosspost_parent" in data:
             self._parent = data["crosspost_parent_list"][0]
 
         # author
@@ -88,8 +88,8 @@ class RedditPost(Post):
 
         elif self._type is PostType.UNKNOWN:
             # likely a link post
-            if hasattr(data, "url"):
-                self._text = data["url"]
+            if "url" in data:
+                self._text = data["url"] + "\n\n" + self._text
 
         if self._thumbnail == "nsfw" or self._thumbnail == "spoiler":
             self._thumbnail = "https://raw.githubusercontent.com/Gilgames32/lop/main/misc/nsfw.png"        

@@ -23,7 +23,7 @@ class RedditCog(commands.GroupCog, group_name="debug"):
             if post is None:
                 raise Exception(f"Unsupported post")
             
-            await post.fetch()
+            post.fetch()
             await threadhook_send(interaction.channel, self.bot, post.get_message(), post.get_username(), post.get_avatar())
             
             await interaction.followup.send("Done", ephemeral=True)

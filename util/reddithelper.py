@@ -28,12 +28,12 @@ class RedditHelper:
             raise Exception(f"[{response.status_code}] failed to get image from {url}")
         return response.content
 
-    def get_subreddit_json(self, subreddit):
-        url = f"https://oauth.reddit.com/r/{subreddit}/.json"
+    def get_subreddit_new_json(self, subreddit):
+        url = f"https://oauth.reddit.com/r/{subreddit}/new/.json"
         return self.get_json(url)
 
-    def get_subreddit_posts(self, subreddit):
-        sub = self.get_subreddit_json(subreddit)
+    def get_subreddit_new_posts(self, subreddit):
+        sub = self.get_subreddit_new_json(subreddit)
         feed = sub["data"]["children"]
         feed = list(map(lambda post: post["data"], feed))
         return feed
@@ -45,7 +45,7 @@ class RedditHelper:
         return response[0]["data"]["children"][0]["data"]
 
     def get_user_json(self, username):
-        url = f"https://www.reddit.com/user/{username}/about.json"
+        url = f"https://oauth.reddit.com/user/{username}/about.json"
         response = self.get_json(url)
         return response["data"]
     

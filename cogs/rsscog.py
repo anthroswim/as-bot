@@ -34,7 +34,7 @@ class RSSCog(commands.Cog, group_name="rss"):
                 posts = feed.get_posts()
                 
                 if not posts:
-                    return
+                    continue
 
                 feed_json = load_json(hooks["json"], default=[])
                 for post in posts:
@@ -65,8 +65,8 @@ class RSSCog(commands.Cog, group_name="rss"):
         except Exception as e:
             log.error(f"Error parsing feeds: {e}")
                 
-        
         conf["last_sync"] = before
+        log.info(f"Parsed rss feeds in {time.time() - before:.2f}s")
         save_conf()
 
 

@@ -16,7 +16,7 @@ class RedditFeed(Feed):
         super().__init__(url)
 
     def fetch_feed(self):
-        self.feed = reddit_helper.get_subreddit_posts(self.subreddit)
+        self.feed = reddit_helper.get_subreddit_new_posts(self.subreddit)
         
     def fetch_new_entries(self, after: float, before: float):
         if not self.feed:
